@@ -292,3 +292,18 @@ if (!window.matchMedia('(max-width: 680px)').matches) {
     `${Math.round(combo.refs.panel.getBoundingClientRect().width)} vs ${initialW}`);
   combo.destroy();
 }
+
+// Swatch Left/Right arrow navigation wraps around both ends of the preset grid
+const wrapPicker = mk({});
+wrapPicker.open();
+const wrapSwatches = [...wrapPicker.root.querySelectorAll('.cp-preset-section[data-group="text"] .cp-swatch')];
+wrapSwatches[0].focus();
+wrapSwatches[0].dispatchEvent(new KeyboardEvent('keydown', { key: 'ArrowLeft', bubbles: true }));
+check('ArrowLeft on first swatch wraps to last swatch',
+  document.activeElement === wrapSwatches[wrapSwatches.length - 1]
+    && wrapPicker.getColors().text === wrapSwatches[wrapSwatches.length - 1].dataset.hex);
+wrapSwatches[wrapSwatches.length - 1].dispatchEvent(new KeyboardEvent('keydown', { key: 'ArrowRight', bubbles: true }));
+check('ArrowRight on last swatch wraps to first swatch',
+  document.activeElement === wrapSwatches[0]
+    && wrapPicker.getColors().text === wrapSwatches[0].dataset.hex);
+wrapPicker.destroy();

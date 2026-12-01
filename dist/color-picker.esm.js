@@ -1484,8 +1484,8 @@ function createPresetPanel({ refs, groups, palettes, onSelect }) {
       const index = items.indexOf(node);
       const columns = items.filter((item) => item.offsetTop === items[0].offsetTop).length || 1;
       const to = {
-        ArrowLeft: index - 1,
-        ArrowRight: index + 1,
+        ArrowLeft: (index - 1 + items.length) % items.length,
+        ArrowRight: (index + 1) % items.length,
         ArrowUp: index - columns,
         ArrowDown: index + columns
       }[event.key];
@@ -1501,7 +1501,9 @@ function createPresetPanel({ refs, groups, palettes, onSelect }) {
     });
     listen(ref.swatches, "click", (event) => {
       const node = event.target.closest(".cp-swatch");
-      if (node && typeof onSelect === "function") onSelect(node.dataset.hex);
+      if (!node) return;
+      node.focus();
+      if (typeof onSelect === "function") onSelect(node.dataset.hex);
     });
   }
   function render(group, color) {
