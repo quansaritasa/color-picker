@@ -63,6 +63,7 @@ async function writeClipboard(text) {
 
 export function createCopy({ button, getValue, onStatus, label = 'Copy HEX' }) {
   let timer = null;
+  let destroyed = false;
   paintButton(button);
 
   const reset = () => {
@@ -74,6 +75,7 @@ export function createCopy({ button, getValue, onStatus, label = 'Copy HEX' }) {
     const value = getValue();
     if (!value) return;
     const ok = await writeClipboard(value);
+    if (destroyed) return;
     if (onStatus) {
       onStatus(ok ? `Copied ${value}.` : `Copy failed — select ${value} and copy it.`);
     }
@@ -88,6 +90,7 @@ export function createCopy({ button, getValue, onStatus, label = 'Copy HEX' }) {
 
   return {
     destroy() {
+      destroyed = true;
       if (timer) clearTimeout(timer);
       button.removeEventListener('click', onClick);
     },

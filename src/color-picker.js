@@ -81,9 +81,10 @@ export default class ColorPicker {
   selectColor(hex, { source = 'preset', slot = this.activeSlot } = {}) {
     const normalized = clampAlpha(normalizeHex(hex), this.options.showAlpha);
     if (!normalized || !this.slotIds.includes(slot)) return;
-    if (slot !== this.activeSlot) {
+    if (slot !== this.activeSlot && source !== 'suggestion') {
       this.activeSlot = slot;
       syncTabs(this.refs, this.activeSlot);
+      if (this.isOpen && this.triggers) this.triggers.sync(true);
       this.setStatus('');
     }
     const changed = this.colors[slot] !== normalized;
@@ -110,6 +111,7 @@ export default class ColorPicker {
     this.activeSlot = slot;
     syncTabs(this.refs, this.activeSlot);
     this.refresh();
+    if (this.isOpen && this.triggers) this.triggers.sync(true);
     this.setStatus('');
   }
 
@@ -133,7 +135,17 @@ export default class ColorPicker {
   }
 
   open(anchor = null) {
-    if (this.isOpen) return;
+    if (this.options.mode === 'inline') return;
+    if (this.isOpen) {
+      if (anchor && anchor !== this.anchor) {
+        this.anchor = anchor;
+        this.geometry.reset();
+        if (this.popover) this.popover.place();
+        this.focusTrap.activate(this.anchor);
+        if (this.triggers) this.triggers.sync(true);
+      }
+      return;
+    }
     this.anchor = anchor || (this.triggers ? this.triggers.anchorFor(this.activeSlot) : null);
     this.snapshot = { ...this.colors };
     this.isOpen = true;
@@ -192,7 +204,7 @@ export default class ColorPicker {
   }
 
   apply() {
-    if (this.options.mode === 'inline') return;
+    if (!this.isOpen || this.options.mode === 'inline') return;
     this.snapshot = { ...this.colors };
     this.setStatus('Colors applied.');
     this.emit('onApply');

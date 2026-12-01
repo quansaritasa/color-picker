@@ -169,3 +169,25 @@ test("mode 'inline' is kept, and drops move and resize", () => {
   assert.equal(options.draggable, false);
   assert.equal(options.resizable, false);
 });
+
+test('width, height, placement, offset and position keep defaults and accept overrides', () => {
+  const defaults = resolveOptions({});
+  assert.equal(defaults.width, null);
+  assert.equal(defaults.height, null);
+  assert.equal(defaults.placement, 'bottom-start');
+  assert.equal(defaults.offset, null);
+  assert.equal(defaults.position, null);
+
+  const custom = resolveOptions({
+    width: 560,
+    height: '32rem',
+    placement: 'top-end',
+    offset: { x: 4, y: 6 },
+    position: { x: 40, y: 80 },
+  });
+  assert.equal(custom.width, 560);
+  assert.equal(custom.height, '32rem');
+  assert.equal(custom.placement, 'top-end');
+  assert.deepEqual(custom.offset, { x: 4, y: 6 });
+  assert.deepEqual(custom.position, { x: 40, y: 80 });
+});

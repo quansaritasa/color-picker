@@ -87,7 +87,7 @@ test('preset sets are uppercase 6-digit hex in spec shape', () => {
   /* `text` is the three role categories; `background` is the badge palette split
      by chroma plus the pale category the suggestions need. Counts are pinned so
      neither set grows silently. */
-  const counts = { text: 3, background: 2 };
+  const counts = { text: 3, background: 3 };
   for (const set of sets) {
     assert.equal(categoriesOf(PRESET_SETS[set]).length, counts[set], `${set} category count`);
     for (const [name, values] of Object.entries(PRESET_SETS[set])) {
@@ -113,10 +113,10 @@ test('mergePalette replaces a named category and adds new ones', () => {
   // every other shipped category survives
   assert.deepEqual(merged.Heading, PRESET_SETS.text.Heading);
   // the shipped tables are never mutated
-  assert.equal(PRESET_SETS.text.Normal.length, 69);
+  assert.equal(PRESET_SETS.text.Normal.length, 120);
   assert.ok(!('Brand' in PRESET_SETS.text));
   merged.Heading.push('#000000');
-  assert.equal(PRESET_SETS.text.Heading.length, 68);
+  assert.equal(PRESET_SETS.text.Heading.length, 120);
 });
 
 test('palette merging keeps shipped categories and adds new ones', () => {
@@ -124,7 +124,8 @@ test('palette merging keeps shipped categories and adds new ones', () => {
   assert.deepEqual(merged.Brand, ['#7C3AED']);
   assert.deepEqual(merged.Vivid, PRESET_SETS.background.Vivid);
   assert.deepEqual(merged.Pale, PRESET_SETS.background.Pale);
-  assert.equal(categoriesOf(merged).length, 3);
+  assert.deepEqual(merged.Dark, PRESET_SETS.background.Dark);
+  assert.equal(categoriesOf(merged).length, 4);
   // the shipped table is never mutated
   assert.ok(!('Brand' in PRESET_SETS.background));
 });
@@ -147,8 +148,8 @@ test('allColors unions a palette in category order, de-duplicated', () => {
   // the background set is the 60 vivid inks first, then the pale washes; no
   // duplicate to collapse anywhere in it
   const background = allColors(PRESET_SETS.background);
-  const { Vivid, Pale } = PRESET_SETS.background;
-  assert.deepEqual(background, [...Vivid, ...Pale]);
+  const { Vivid, Pale, Dark } = PRESET_SETS.background;
+  assert.deepEqual(background, [...Vivid, ...Pale, ...Dark]);
   assert.deepEqual(background.slice(0, Vivid.length), Vivid);
 });
 

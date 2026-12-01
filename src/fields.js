@@ -25,7 +25,7 @@ const OWNED = {
 export function readFields(target) {
   const found = typeof target === 'string'
     ? [...document.querySelectorAll(target)]
-    : (target instanceof Element ? [target] : [...(target || [])]);
+    : (target instanceof Element ? [target] : (target && typeof target[Symbol.iterator] === 'function' ? [...target] : []));
   const inputs = found.filter((node) => node instanceof HTMLInputElement);
   if (found.length && !inputs.length) {
     console.warn('ColorPicker: `fields` matched no inputs — nothing to bind.');
@@ -106,6 +106,7 @@ export function createFields({ picker, entries, labels = {} }) {
       for (const entry of entries) {
         const hex = colors[entry.id];
         if (entry.input.value === hex) continue;
+        entry.input.removeAttribute('aria-invalid');
         entry.input.value = hex;
         /* `input`, not `change`: a drag repaints every frame and a host's
            framework should see the live value, but `change` means "committed". */

@@ -33,9 +33,9 @@ if (sheetWidth) {
   ptr('pointermove', -5000, -5000);
   ptr('pointerup', -5000, -5000);
   const panelCorner = shellPanel.getBoundingClientRect();
-  check('a drag stops at the viewport edge',
-    Math.round(panelCorner.left) === 8 && Math.round(panelCorner.top) === 8,
-    `${Math.round(panelCorner.left)}, ${Math.round(panelCorner.top)}`);
+  check('a drag keeps a grab strip inside the viewport',
+    Math.round(panelCorner.right) === 80 && Math.round(panelCorner.top) === 0,
+    `${Math.round(panelCorner.right)}, ${Math.round(panelCorner.top)}`);
   shellHeader.dispatchEvent(new MouseEvent('dblclick', { bubbles: true }));
   const panelHome = shellPanel.getBoundingClientRect();
   check('double-click re-centres the panel',
@@ -142,9 +142,8 @@ offPt('pointerup', homeBox.left + 150, homeBox.top + 40);
 movable.close();
 movable.open();
 const keptBox = shellPanel.getBoundingClientRect();
-/* drag.js keeps an 8px margin: a box that already fills the viewport moves
-   less than the pointer asked for, so the expectation is the clamp. */
-const roomY = Math.max(0, innerHeight - 8 - homeBox.top - homeBox.height);
+/* drag.js keeps an 80px grab strip: a box near the bottom moves less than asked. */
+const roomY = Math.max(0, innerHeight - 80 - homeBox.top);
 const wantDy = Math.round(Math.min(20, roomY));
 check('a modal keeps its dragged position across open/close',
   Math.round(keptBox.left - homeBox.left) === 50 && Math.round(keptBox.top - homeBox.top) === wantDy,

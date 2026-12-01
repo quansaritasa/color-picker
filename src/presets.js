@@ -21,6 +21,9 @@ export { PRESET_SETS };
 export function mergePalette(base = {}, override = {}) {
   const merged = { ...base, ...override };
   return Object.fromEntries(Object.entries(merged).map(([name, colors]) => {
+    if (name === ALL_CATEGORY) {
+      throw new TypeError(`ColorPicker: preset category "${ALL_CATEGORY}" is reserved.`);
+    }
     if (!Array.isArray(colors)) {
       throw new TypeError(`ColorPicker: preset category "${name}" must be an array of hex colors.`);
     }
@@ -61,7 +64,7 @@ export const PRESET_GROUPS = {
     label: 'Background color presets',
     type: 'Background',
     symbol: '▰',
-    hint: 'The badge inks and their deep tier, plus the pale washes.',
+    hint: 'Vivid badge inks, pale washes, and dark surfaces.',
   },
 };
 

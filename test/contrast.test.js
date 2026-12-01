@@ -6,6 +6,7 @@ import {
   compositeOver,
   contrastRatio,
   formatRatio,
+  parseHex as contrastParseHex,
   relativeLuminance,
   suggestPartners,
   wcagLevel,
@@ -90,4 +91,12 @@ test('formatRatio is one decimal', () => {
   assert.equal(formatRatio(21), '21.0:1');
   assert.equal(formatRatio(4.857254204872252), '4.9:1');
   assert.equal(formatRatio(1), '1.0:1');
+});
+
+test('contrast.js re-exports parseHex and labels AA-large partners when minRatio < 4.5', () => {
+  assert.deepEqual(contrastParseHex('#0F766E'), hex('#0F766E'));
+  // #7A7A7A on #FFFFFF is ~4.29:1 (AA-large, under 4.5:1)
+  const partners = suggestPartners(hex('#FFFFFF'), ['#7A7A7A'], { minRatio: 3 });
+  assert.equal(partners.length, 1);
+  assert.equal(partners[0].level, 'AA-large');
 });

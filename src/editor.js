@@ -30,7 +30,7 @@ export function createEditor(refs, { showAlpha = true, format = 'hex', onChange,
     refs.sv.style.backgroundColor = `hsl(${state.h} 100% 50%)`;
     refs.svThumb.style.left = `${state.s}%`;
     refs.svThumb.style.top = `${100 - state.v}%`;
-    refs.preview.style.background = `rgba(${round(rgb.r)}, ${round(rgb.g)}, ${round(rgb.b)}, ${state.a})`;
+    refs.preview.style.setProperty('--cp-preview', `rgba(${round(rgb.r)}, ${round(rgb.g)}, ${round(rgb.b)}, ${state.a})`);
     if (document.activeElement !== refs.hex) refs.hex.value = formatColor(current, mode);
     refs.hue.value = String(Math.round(state.h));
     refs.hueValue.textContent = `${Math.round(state.h)}°`;

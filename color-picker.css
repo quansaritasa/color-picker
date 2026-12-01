@@ -401,14 +401,17 @@
   gap: 9px;
 }
 
-/* A full-width band above the hex: a 38px chip cannot tell a pale color from its neighbour. */
+/* A full-width band above the hex: a 38px chip cannot tell a pale color from its neighbour.
+   The fill sits in a gradient layer over the checkerboard so translucent colors stay visible. */
 .cp-root .cp-color-preview {
   flex: 1 0 100%;
   height: 72px;
   border-radius: 10px;
   border: 1px solid #00000012;
-  background-image: repeating-conic-gradient(#d9dee7 0 25%, #fff 0 50%);
-  background-size: 10px 10px;
+  background-image:
+    linear-gradient(var(--cp-preview, transparent), var(--cp-preview, transparent)),
+    repeating-conic-gradient(#d9dee7 0 25%, #fff 0 50%);
+  background-size: auto, 10px 10px;
 }
 
 /* Format dropdown (HEX / RGB / HSL / HSV) in the header, beside the icon buttons. */
@@ -1265,7 +1268,7 @@
   position: fixed;
   left: 0;
   top: 0;
-  width: min(calc(100vw - 16px), 620px);
+  width: min(calc(100vw - 16px), var(--cp-width, 540px));
   max-height: calc(100vh - 16px);
   pointer-events: auto;
 }

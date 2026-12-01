@@ -118,8 +118,8 @@ check('opening a single-slot picker focuses the color area',
 const pairSized = mk({});
 pairSized.open();
 check('a single-slot panel is shorter than the pair panel',
-  solo.refs.panel.getBoundingClientRect().height < pairSized.refs.panel.getBoundingClientRect().height,
-  `${Math.round(solo.refs.panel.getBoundingClientRect().height)} < ${Math.round(pairSized.refs.panel.getBoundingClientRect().height)}`);
+  solo.refs.body.scrollHeight < pairSized.refs.body.scrollHeight,
+  `${Math.round(solo.refs.body.scrollHeight)} < ${Math.round(pairSized.refs.body.scrollHeight)}`);
 const soloHex = solo.root.querySelector('.cp-hex-input');
 soloHex.value = '#2563EB';
 soloHex.dispatchEvent(new Event('change', { bubbles: true }));

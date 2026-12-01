@@ -132,6 +132,7 @@ check('a typed non-color is refused and the field restored',
 
 fieldPicker.setColors({ smokeInk: '#0EA5E9' });
 check('a programmatic write lands in the field', ink.value === '#0EA5E9', ink.value);
+check('a valid write clears aria-invalid on the field', !ink.hasAttribute('aria-invalid'));
 
 fieldPicker.destroy();
 check('destroy unbinds the field', ink.getAttribute('aria-haspopup') === null);
@@ -196,3 +197,98 @@ fmtHex.dispatchEvent(new Event('change', { bubbles: true }));
 check('an HSL string is accepted under RGB', fmtPicker.getColors().text === '#FF0000' && fmtHex.value === 'rgb(255, 0, 0)',
   `${fmtPicker.getColors().text} ${fmtHex.value}`);
 fmtPicker.destroy();
+
+// 42. width/height, placement/offset/position, trigger switching, inline, focus & preview
+const sizingHost = document.createElement('div');
+document.body.append(sizingHost);
+const sizedPop = mk({
+  triggers: sizingHost,
+  width: 560,
+  height: 440,
+  showContrastSuggestions: true,
+  contrastPair: ['text', 'background'],
+});
+const sizingTriggers = [...sizingHost.querySelectorAll('.cp-trigger')];
+sizingTriggers[0].click();
+if (!window.matchMedia('(max-width: 680px)').matches) {
+  const sizedBox = sizedPop.refs.panel.getBoundingClientRect();
+  check('popover honours width and height options',
+    Math.round(sizedBox.width) === 560 && Math.round(sizedBox.height) === 440,
+    `${Math.round(sizedBox.width)}x${Math.round(sizedBox.height)}`);
+}
+check('preview preserves its checkerboard background layer',
+  getComputedStyle(sizedPop.refs.preview).backgroundImage.includes('repeating-conic-gradient'),
+  getComputedStyle(sizedPop.refs.preview).backgroundImage);
+
+// Switching triggers while open updates anchor and aria-expanded
+sizingTriggers[1].click();
+check('clicking a second trigger while open re-anchors and syncs aria-expanded',
+  sizedPop.isOpen && sizedPop.activeSlot === 'background' && sizedPop.anchor === sizingTriggers[1]
+    && sizingTriggers[1].getAttribute('aria-expanded') === 'true'
+    && sizingTriggers[0].getAttribute('aria-expanded') === 'false');
+
+// Picking a suggestion keeps the active slot unchanged
+sizedPop.setActiveSlot('text');
+const firstPartner = [...sizedPop.root.querySelectorAll('.cp-partner')].find((b) => !b.hidden);
+if (firstPartner) {
+  firstPartner.click();
+  check('picking a contrast partner keeps the active slot', sizedPop.activeSlot === 'text', sizedPop.activeSlot);
+}
+
+// Focus trap includes <summary> in popover mode
+const popSummary = sizedPop.root.querySelector('.cp-suggestions > summary');
+const popSwatches = [...sizedPop.root.querySelectorAll('.cp-swatch')];
+const lastSwatch = popSwatches[popSwatches.length - 1];
+lastSwatch.focus();
+lastSwatch.dispatchEvent(new KeyboardEvent('keydown', { key: 'Tab', bubbles: true }));
+check('Tab from last swatch does not skip contrast summary in popover mode',
+  document.activeElement !== sizedPop.refs.format && !!popSummary);
+sizedPop.destroy();
+sizingHost.remove();
+
+// Fixed position ignores trigger-based above lock
+const fixedHost = document.createElement('div');
+document.body.append(fixedHost);
+const fixedPop = mk({ triggers: fixedHost, position: { x: 40, y: 80 } });
+fixedHost.querySelector('.cp-trigger').click();
+if (!window.matchMedia('(max-width: 680px)').matches) {
+  const fb = fixedPop.refs.panel.getBoundingClientRect();
+  check('position pins popover to viewport coordinates',
+    Math.round(fb.left) === 40 && Math.round(fb.top) === 80,
+    `${Math.round(fb.left)},${Math.round(fb.top)}`);
+}
+fixedPop.destroy();
+fixedHost.remove();
+
+// Inline mode: region role, no aria-modal, ignores m, does not block modal Escape
+const inlineHost = document.createElement('div');
+document.body.append(inlineHost);
+const inlineModal = mk({});
+const inlinePicker = mk({ mode: 'inline', container: inlineHost });
+check('inline picker uses role="region" without aria-modal',
+  inlinePicker.refs.panel.getAttribute('role') === 'region' && !inlinePicker.refs.panel.hasAttribute('aria-modal'));
+inlinePicker.refs.sv.focus();
+inlinePicker.refs.sv.dispatchEvent(new KeyboardEvent('keydown', { key: 'm', bubbles: true }));
+check('inline picker ignores m maximize shortcut', !inlinePicker.refs.panel.classList.contains('cp-is-maximized'));
+inlineModal.open();
+document.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true }));
+check('an inline picker mounted later does not block modal Escape', !inlineModal.isOpen);
+inlineModal.destroy();
+inlinePicker.destroy();
+inlineHost.remove();
+
+// Compact + Maximize interaction preserves original panel box
+if (!window.matchMedia('(max-width: 680px)').matches) {
+  const combo = mk({ width: 540 });
+  combo.open();
+  const initialW = Math.round(combo.refs.panel.getBoundingClientRect().width);
+  combo.root.querySelector('.cp-maximize-btn').click();
+  combo.root.querySelector('.cp-compact-btn').click();
+  check('compact while maximized restores maximize first',
+    !combo.refs.panel.classList.contains('cp-is-maximized') && combo.refs.panel.classList.contains('cp-is-compact'));
+  combo.root.querySelector('.cp-compact-btn').click();
+  check('leaving compact restores original box width',
+    Math.round(combo.refs.panel.getBoundingClientRect().width) === initialW,
+    `${Math.round(combo.refs.panel.getBoundingClientRect().width)} vs ${initialW}`);
+  combo.destroy();
+}

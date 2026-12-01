@@ -7,6 +7,8 @@
 
 import { formatHex, parseHex } from './color.js';
 
+export { parseHex };
+
 const CHANNEL_MIN = 0.03928;
 
 /** sRGB channel (0-255) → linear light, per WCAG relative luminance. */
@@ -76,7 +78,7 @@ export function suggestPartners(color, candidates = [], { limit = 3, minRatio = 
     seen.add(hex);
     const ratio = contrastRatio(color, rgba);
     if (ratio < minRatio) continue;
-    ranked.push({ hex, ratio, level: wcagLevel(ratio) });
+    ranked.push({ hex, ratio, level: wcagLevel(ratio, { largeText: minRatio < 4.5 }) });
   }
   return ranked.sort((x, y) => y.ratio - x.ratio).slice(0, limit);
 }

@@ -65,5 +65,6 @@ test('preset overrides must be arrays of hex colors', () => {
   assert.throws(() => mergePalette({}, { X: 'abc' }), /"X" must be an array/);
   assert.throws(() => mergePalette({}, { X: 5 }), /"X" must be an array/);
   assert.throws(() => mergePalette({}, { X: ['url(http://e)'] }), /"X" has an invalid color "url\(http:\/\/e\)"/);
+  assert.throws(() => mergePalette({}, { All: ['#111111'] }), /"All" is reserved/);
   assert.deepEqual(mergePalette({}, { X: ['#abc', '#7c3aed'] }), { X: ['#AABBCC', '#7C3AED'] });
 });

@@ -71,9 +71,9 @@ if (!sheetWidth) {
     return pop.refs.panel.getBoundingClientRect();
   };
   const popCorner = popDrag(pop.refs.panel.getBoundingClientRect(), -5000, -5000);
-  check('a dragged popover stops at the viewport edge',
-    Math.round(popCorner.left) === 8 && Math.round(popCorner.top) === 8,
-    `${Math.round(popCorner.left)},${Math.round(popCorner.top)}`);
+  check('a dragged popover keeps a grab strip inside the viewport',
+    Math.round(popCorner.right) === 80 && Math.round(popCorner.top) === 0,
+    `${Math.round(popCorner.right)},${Math.round(popCorner.top)}`);
   const popMoved = popDrag(popCorner, 40, 30);
   check('dragging a popover moves it by the pointer delta',
     Math.round(popMoved.left - popCorner.left) === 40 && Math.round(popMoved.top - popCorner.top) === 30,

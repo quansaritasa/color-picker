@@ -59,6 +59,7 @@ export function bindShell(picker) {
      680px the shell is a bottom sheet that owns its size: only the class flips. */
   let restoreBox = null;
   const toggleCompact = () => {
+    if (picker.geometry.maximized) picker.geometry.toggleMaximize();
     const on = refs.panel.classList.toggle('cp-is-compact');
     refs.compact.setAttribute('aria-pressed', String(on));
     /* An inline panel's width is its container's, and it has no height to fit. */
@@ -83,16 +84,19 @@ export function bindShell(picker) {
    * take the same guard: a keystroke acts on the panel the user is in.
    */
   const isTopmostOpen = (root) => {
-    const open = document.querySelectorAll('.cp-root:not(.cp-hidden)');
+    const open = document.querySelectorAll('.cp-root:not(.cp-hidden):not(.cp-inline)');
     return open[open.length - 1] === root;
   };
 
   picker.onDocumentKey = (event) => {
     if (!picker.isOpen) return;
-    if (!isTopmostOpen(picker.root)) return;
     /* An inline panel is always open, so a document-wide key would act on every
        press anywhere on the page: it only hears keys from inside itself. */
-    if (picker.options.mode === 'inline' && !picker.root.contains(event.target)) return;
+    if (picker.options.mode === 'inline') {
+      if (!picker.root.contains(event.target)) return;
+    } else if (!isTopmostOpen(picker.root)) {
+      return;
+    }
     if (event.key === 'Escape') {
       picker.dismiss();
       return;

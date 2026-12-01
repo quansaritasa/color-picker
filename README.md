@@ -5,7 +5,7 @@ slots** and always offers **both preset palettes** — text colors and backgroun
 colors — because a dimmed background tone is a legitimate text color. A swatch
 writes the slot the editor is showing; the palette is a suggestion, never an
 owner. Each palette leads with an **`All`** pill that puts its whole union in one
-grid, so you can scan all 83 text colors without clicking through three categories.
+grid, so you can scan all 360 text colors without clicking through three categories.
 
 Out of the box it is a **single-color picker**: one slot, `color`, no tab row.
 A host that paints two things declares two slots (`text` + `background`,
@@ -23,6 +23,7 @@ No build step and no package manager: copy these into your project, keeping the
 
 ```text
 src/color.js
+src/preset-sets.js
 src/presets.js
 src/options.js
 src/tablist.js
@@ -156,9 +157,9 @@ pass `mode: 'modal'`.
 
 `mode: 'inline'` mounts the panel in `container` as an ordinary block and leaves
 it there: shown from construction, with no scrim, no close, no maximize, no
-`OK`/`Cancel`, no drag or resize, and no focus trap. `open()`, `close()` and
-`dismiss()` do nothing. Keyboard shortcuts (`Escape`, `c`, `m`, `Page Up`/`Down`)
-are heard only while focus is inside the panel, since the panel is always open.
+`OK`/`Cancel`, no drag or resize, and no focus trap. `open()`, `close()` and `dismiss()` do nothing. Keyboard shortcuts (`c`,
+`Page Up`/`Down`) are heard only while focus is inside the panel, since the
+panel is always open.
 
 ```js
 const picker = new ColorPicker({
@@ -302,7 +303,7 @@ row (`↑` from the top row goes back to the tabs) and `←`/`→` by one; each 
 | `initialColors` | `{ [slotId]: string }` | `#0F766E` for `color` | Normalized on construction; also the target of Reset. A missing or invalid value falls back per slot |
 | `activeSlot` | `string` | first slot | Tab shown first |
 | `contrastPair` | `[id, id]` | `null` | The two slots suggestions measure against each other. Required for `showContrastSuggestions` — there is no guessing which pair you meant |
-| `format` | `'hex' | 'rgb' | 'hsl' | 'hsv'` | `'hex'` | Format the editor field shows and Copy writes; the user can switch it with the dropdown |
+| `format` | `'hex' \| 'rgb' \| 'hsl' \| 'hsv'` | `'hex'` | Format the editor field shows and Copy writes; the user can switch it with the dropdown |
 | `showAlpha` | `boolean` | `true` | Opacity slider. When `false` the slider is hidden and alpha is forced to `1`, so an 8-digit HEX cannot leave a translucent color behind |
 | `showContrastSuggestions` | `boolean` | `false` | Show the collapsible contrast panel under the presets |
 | `draggable` | `boolean` | `true` | Drag the panel by its header to move it aside; double-click the header to re-centre. `false` pins a fixed, centered modal. Works in both modes — a dragged popover stops following its trigger until the next open |
@@ -314,7 +315,7 @@ row (`↑` from the top row goes back to the tabs) and `←`/`→` by one; each 
 | `presets` | `{ text?: object, background?: object }` | built-in palettes | Per palette group, the shipped palette with your categories merged in: a name that already exists (`Normal`, `Heading`, …) **replaces** that palette, a new name is added after the shipped ones. Each category must be an array of hex strings — anything else throws a `TypeError` |
 | `triggers` | `HTMLElement \| string` | `null` | Host element (or selector) for the trigger bar, one trigger per slot. Setting it switches `mode` to `popover` |
 | `fields` | `string \| HTMLElement \| NodeList` | `null` | Inputs that **are** the controls — one slot each, named by `data-slot`, then the `id`, then `color`/`color2`. Setting it switches `mode` to `popover` and rules out `slots` |
-| `mode` | `'auto' \| 'modal' \| 'popover'` | `'auto'` | `'auto'` = `popover` when a trigger is rendered, `modal` otherwise; an unknown value warns and is treated as `'auto'`. A popover hides `OK`/`Cancel`, and `⌘`/`Ctrl`+`Enter` closes it instead of committing |
+| `mode` | `'auto' \| 'modal' \| 'popover' \| 'inline'` | `'auto'` | `'auto'` = `popover` when a trigger is rendered, `modal` otherwise; `'inline'` docks in `container`. An unknown value warns and is treated as `'auto'`. A popover hides `OK`/`Cancel`, and `⌘`/`Ctrl`+`Enter` closes it instead of committing |
 | `classNames` | `string` | `''` | Extra classes on the root element |
 | `labels` | `object` | English | Override `title`, `close`, `reset`, `copy`, `format` (the dropdown's name), `compact`, `maximize`, `restore`, `cancel`, `apply`, `hex`, `hue`, `opacity`, `sv`, `svHint`, `slotsLabel` (the tablist name), `tabs[id]` (`{ title, type, hint }`), and the trigger bar — `triggersLabel` plus `triggers[id]` for a trigger's name (the same names label a bound field) |
 
@@ -365,15 +366,16 @@ new ColorPicker({
 ```
 
 The shipped palettes, if you want to replace one of them: `text` is grouped by
-role: `Normal` (69) for body copy, `Heading` (68, blue, violet and green) for
-headings and section titles, `Highlight` (90) for colorful emphasis. Every
-color clears 4.5:1 on white or on `#111827`; the light ones at the end of
-`Normal` and `Highlight` are for dark surfaces · `background`
-holds `Vivid` (90), built on all 60 inks of sprints-planner's badge palette, and
-`Pale` (90), the pale washes this group shipped before plus later additions.
-Every category is ordered so similar colors sit together: the text tabs walk
-one tint family at a time, dark to light, with their dark-surface colors last;
-the background tabs run in hue order.
+role: `Normal` (120) for body copy, `Heading` (120) for headings and section
+titles, `Highlight` (120) for colorful emphasis. Every color clears 4.5:1 on
+white or on `#111827`; the light ones at the end of `Normal` and `Highlight` are
+for dark surfaces · `background` holds `Vivid` (120), built on all 60 inks of
+sprints-planner's badge palette plus deep-tier and OKLCH fill-ins, `Pale` (120),
+pale washes across every hue plus six neutral greys, and `Dark` (120), dark-mode
+and deep surfaces clearing 4.5:1 against white. Every category is ordered so
+similar colors sit together: the text tabs walk one tint family at a time, dark
+to light, with their dark-surface colors last; the background tabs run in hue
+order.
 
 `Vivid` is two lightnesses of one idea: the app's own mid-light chips (all 60,
 including its 14 low-chroma Jira label-chip inks) plus 16 fill-ins at oklch

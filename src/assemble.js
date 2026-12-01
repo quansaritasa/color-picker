@@ -34,14 +34,14 @@ export function assemble(picker) {
   /* Both palettes are always offered; `labels.cp-presets` renames a section. */
   const groupLabels = options.labels.presets || {};
   const groups = GROUP_KEYS.map((key) => ({ key, ...PRESET_GROUPS[key], label: groupLabels[key] || PRESET_GROUPS[key].label }));
-  const built = buildTemplate({ slots, groups, showAlpha: options.showAlpha, labels: options.labels });
+  const built = buildTemplate({ slots, groups, showAlpha: options.showAlpha, mode: options.mode, labels: options.labels });
   picker.refs = built.refs;
   picker.root.append(built.root);
   /* One column per slot: the CSS cannot count them, so the template tells it. */
   picker.root.style.setProperty('--cp-slots', String(slots.length));
   for (const key of ['width', 'height']) {
     const size = options[key];
-    if (typeof size === 'number' && size > 0) picker.root.style.setProperty(`--cp-${key}`, `${size}px`);
+    if (typeof size === 'number' && Number.isFinite(size) && size > 0) picker.root.style.setProperty(`--cp-${key}`, `${size}px`);
     else if (typeof size === 'string' && size) picker.root.style.setProperty(`--cp-${key}`, size);
   }
   if (options.mode === 'popover') picker.root.classList.add('cp-popover');

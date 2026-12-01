@@ -51,8 +51,9 @@ export function createPopover({ panel, getAnchor, placement: wanted = 'bottom-st
   /* True once the user moved or resized the box: the anchor no longer owns it. */
   let pinned = false;
 
-  /* Trigger box + viewport. Scroll moves the trigger, so it recomputes. */
+  /* Trigger box + viewport. Scroll moves the trigger, so it recomputes unless fixed by `position`. */
   const keyOf = (anchorBox) => {
+    if (at0) return `${innerWidth}|${innerHeight}|fixed`;
     const box = anchorBox
       ? [anchorBox.left, anchorBox.top, anchorBox.width, anchorBox.height].map(Math.round).join(',')
       : 'none';
@@ -61,10 +62,13 @@ export function createPopover({ panel, getAnchor, placement: wanted = 'bottom-st
 
   /** The box `panel` should occupy, plus how tall it may grow from that top. */
   const coordinates = (box, anchorBox) => {
-    let left = anchorBox ? anchorBox.left : (innerWidth - box.width) / 2;
-    let top = anchorBox ? anchorBox.bottom + GAP : (innerHeight - box.height) / 2;
+    let left = (innerWidth - box.width) / 2;
+    let top = (innerHeight - box.height) / 2;
     let above = false;
-    if (anchorBox) {
+    if (at0) {
+      left = at0.x;
+      top = at0.y;
+    } else if (anchorBox) {
       const [side, align] = placement.split('-');
       const end = align === 'end';
       if (side === 'left' || side === 'right') {
@@ -80,26 +84,33 @@ export function createPopover({ panel, getAnchor, placement: wanted = 'bottom-st
         if (!end && left + box.width > innerWidth - MARGIN) left = anchorBox.right - box.width;
         const under = anchorBox.bottom + GAP;
         const over = anchorBox.top - GAP - box.height;
-        above = side === 'top' ? !(over < MARGIN && under + box.height <= innerHeight - MARGIN)
-          : under + box.height > innerHeight - MARGIN && over >= MARGIN;
+        const underRoom = innerHeight - MARGIN - under;
+        const overRoom = anchorBox.top - GAP - MARGIN;
+        above = side === 'top'
+          ? !(over < MARGIN && (under + box.height <= innerHeight - MARGIN || underRoom > overRoom))
+          : under + box.height > innerHeight - MARGIN && (over >= MARGIN || overRoom > underRoom);
         top = above ? over : under;
       }
       left += offset.x;
       top += offset.y;
     }
-    if (at0) {
-      left = at0.x;
-      top = at0.y;
-    }
+    /* Clamp `top` by MIN_ROOM rather than full `box.height` when below/fixed:
+       a panel taller than the remaining viewport should stay anchored and
+       scroll inside itself (`maxHeight`), not jump up over its own trigger. */
+    const maxTop = above
+      ? innerHeight - MARGIN - box.height
+      : innerHeight - MARGIN - Math.min(box.height, MIN_ROOM);
     const at = {
       left: Math.round(within(left, MARGIN, innerWidth - MARGIN - box.width)),
-      top: Math.round(within(top, MARGIN, innerHeight - MARGIN - box.height)),
+      top: Math.round(within(top, MARGIN, maxTop)),
     };
+    const belowRoom = Math.round(innerHeight - MARGIN - at.top);
+    const aboveRoom = anchorBox ? Math.round(anchorBox.top - GAP - at.top) : Math.round(box.height);
     return {
       ...at,
       /* A panel hung above its trigger stops at the trigger, not at the screen
          edge: growth downwards would cover the anchor it hangs off. */
-      room: above ? Math.round(box.height) : Math.round(innerHeight - MARGIN - at.top),
+      room: above ? Math.min(Math.round(box.height), aboveRoom, belowRoom) : belowRoom,
     };
   };
 
@@ -121,13 +132,7 @@ export function createPopover({ panel, getAnchor, placement: wanted = 'bottom-st
       pinned = false;
       return;
     }
-    if (pinned) {
-      /* The user's box: keep left/top, take back only the height the viewport
-         refuses. Written as a cap so the panel scrolls instead of overflowing. */
-      const box = panel.getBoundingClientRect();
-      panel.style.maxHeight = `${Math.max(MIN_ROOM, Math.round(innerHeight - MARGIN - box.top))}px`;
-      return;
-    }
+    if (pinned) return;
     const anchor = getAnchor();
     const anchorBox = anchor && anchor.isConnected ? anchor.getBoundingClientRect() : null;
     const key = keyOf(anchorBox);
@@ -180,7 +185,10 @@ export function createPopover({ panel, getAnchor, placement: wanted = 'bottom-st
     detach,
     /** The user moved or resized the box: stop placing it from its anchor. */
     pin() {
+      if (pinned) return;
       pinned = true;
+      /* Release any anchor-fitted maxHeight so resizing taller is not blocked. */
+      panel.style.maxHeight = '';
     },
     /** Back to the anchor — the next open starts under its trigger again. */
     unpin() {

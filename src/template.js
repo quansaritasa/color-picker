@@ -34,7 +34,7 @@ export const LABELS = {
   compact: 'Compact view',
 };
 
-export function buildTemplate({ slots = [], groups = [], showAlpha = true, labels = {} } = {}) {
+export function buildTemplate({ slots = [], groups = [], showAlpha = true, mode = 'modal', labels = {} } = {}) {
   const L = { ...LABELS, ...labels };
   const refs = {};
 
@@ -163,11 +163,9 @@ export function buildTemplate({ slots = [], groups = [], showAlpha = true, label
   /** Empty band under the presets; `suggestions.js` fills it when enabled. */
   const suggestions = el('div', 'cp-suggestions-band');
 
-  const picker = attr(el('div', 'cp-picker'), {
-    role: 'dialog',
-    'aria-modal': 'true',
-    'aria-labelledby': title.id,
-  });
+  const picker = attr(el('div', 'cp-picker'), mode === 'inline'
+    ? { role: 'region', 'aria-labelledby': title.id }
+    : { role: 'dialog', 'aria-modal': 'true', 'aria-labelledby': title.id });
   /* The panel itself never scrolls: the body does, so the resize grip stays in
      the corner of the box instead of travelling with the content. */
   const body = el('div', 'cp-picker-body');

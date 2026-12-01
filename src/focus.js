@@ -9,6 +9,7 @@ const FOCUSABLE = [
   'input:not([disabled])',
   'select:not([disabled])',
   'textarea:not([disabled])',
+  'summary',
   '[tabindex]:not([tabindex="-1"])',
 ].join(',');
 
@@ -25,9 +26,16 @@ function edgesWithin(root) {
 
 export function createFocusTrap(root) {
   let previous = null;
+  let active = false;
+
+  const isTopmostOpen = () => {
+    const open = document.querySelectorAll('.cp-root:not(.cp-hidden):not(.cp-inline)');
+    return open[open.length - 1] === root;
+  };
 
   const onKey = (event) => {
     if (event.key !== 'Tab') return;
+    if (!isTopmostOpen()) return;
     /* Only the two ends matter: measuring every swatch on each Tab is wasted. */
     const [first, last] = edgesWithin(root);
     if (!first) return;
@@ -49,11 +57,16 @@ export function createFocusTrap(root) {
     /** Remember the opener and start wrapping Tab inside the root. */
     activate(opener) {
       previous = opener || document.activeElement;
+      if (active) return;
+      active = true;
       document.addEventListener('keydown', onKey, true);
     },
     /** Stop wrapping and restore focus, when the opener is still on the page. */
     deactivate() {
-      document.removeEventListener('keydown', onKey, true);
+      if (active) {
+        active = false;
+        document.removeEventListener('keydown', onKey, true);
+      }
       const opener = previous;
       previous = null;
       if (opener && typeof opener.focus === 'function' && document.contains(opener)) opener.focus();

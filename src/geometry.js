@@ -34,7 +34,9 @@ export function createGeometry({ panel, header, grip, button, mode, draggable, r
     : { destroy() {} };
   panel.classList.toggle('cp-is-resizable', Boolean(resizable));
 
-  const maximize = createMaximize({ panel, button, drag, pin, labels });
+  const maximize = mode === 'inline'
+    ? { active: false, toggle() {}, restore() {}, destroy() {} }
+    : createMaximize({ panel, button, drag, pin, labels });
 
   return {
     get maximized() {
